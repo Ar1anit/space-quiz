@@ -178,12 +178,26 @@
       { question: "What do we call a space rock that reaches Earth's surface?", answers: ["A meteorite", "A comet", "A constellation", "A nebula"], correct: 0, fact: "A meteoroid that survives its trip through the atmosphere is a meteorite." }
     ];
     const $ = (selector) => document.querySelector(selector);
+    let attemptQuestions = [];
     let current = 0;
     let score = 0;
     let answered = false;
 
+    function startAttempt() {
+      attemptQuestions = [...questions];
+      for (let i = attemptQuestions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [attemptQuestions[i], attemptQuestions[j]] = [attemptQuestions[j], attemptQuestions[i]];
+      }
+      current = 0;
+      score = 0;
+      $("#result").hidden = true;
+      $("#quiz").hidden = false;
+      renderQuestion();
+    }
+
     function renderQuestion() {
-      const item = questions[current];
+      const item = attemptQuestions[current];
       answered = false;
       $("#question-count").textContent = `Question ${current + 1} of ${questions.length}`;
       $("#score").textContent = `✦ ${score} correct`;
@@ -216,7 +230,7 @@
     function selectAnswer(index) {
       if (answered) return;
       answered = true;
-      const item = questions[current];
+      const item = attemptQuestions[current];
       const isCorrect = index === item.correct;
       if (isCorrect) score++;
       const buttons = $("#answers").querySelectorAll("button");
@@ -254,11 +268,7 @@
       }
     });
     $("#restart").addEventListener("click", () => {
-      current = 0;
-      score = 0;
-      $("#result").hidden = true;
-      $("#quiz").hidden = false;
-      renderQuestion();
+      startAttempt();
       $("#question").setAttribute("tabindex", "-1");
       $("#question").focus();
     });
@@ -267,7 +277,7 @@
         document.documentElement.setAttribute("data-theme", event.matches ? "dark" : "light");
       });
     }
-    renderQuestion();
+    startAttempt();
   </script>
 </body>
 </html>
