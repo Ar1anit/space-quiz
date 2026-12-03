@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Space Explorer Quiz</title>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      const theme =
+        param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(177, 31, 75, 0.12);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--cp-bg);
+      color: var(--cp-text);
+      font: 16px/1.5 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    button { font: inherit; }
+    button:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .page { width: min(100% - 32px, 560px); margin: 0 auto; padding: 48px 0 32px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: .75rem; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; }
+    .brand-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--cp-accent); color: var(--cp-accent-fg); font-size: 19px; }
+    .hero { padding: 36px 0 28px; }
+    .eyebrow { margin: 0 0 10px; color: var(--cp-accent); font-size: .75rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    h1 {
+      position: relative;
+      margin: 0;
+      padding: 22px 20px 20px;
+      border: 1px solid var(--cp-border-strong);
+      background: var(--cp-bg-elevated);
+      font: 700 clamp(1.65rem, 6vw, 2.5rem)/1.15 Consolas, "Courier New", Courier, monospace;
+      letter-spacing: -.035em;
+      text-transform: uppercase;
+    }
+    h1::before {
+      content: "";
+      display: block;
+      width: 48px;
+      height: 3px;
+      margin-bottom: 16px;
+      background: repeating-linear-gradient(90deg, var(--cp-accent) 0 8px, var(--cp-bg-elevated) 8px 12px);
+    }
+    .intro { max-width: 430px; margin: 14px 0 0; color: var(--cp-text-muted); }
+    .card { padding: clamp(20px, 5vw, 32px); background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 16px; }
+    .stats { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: .8rem; font-weight: 700; }
+    .score { color: var(--cp-accent); }
+    .progress { height: 7px; margin: 12px 0 32px; overflow: hidden; background: var(--cp-surface-soft); border-radius: 10px; }
+    .progress-fill { width: 100%; height: 100%; background: var(--cp-accent); border-radius: inherit; transform: scaleX(0); transform-origin: left; transition: transform .35s ease; }
+    .question-label { margin: 0 0 8px; color: var(--cp-text-muted); font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    h2 { margin: 0 0 22px; font-size: clamp(1.35rem, 4vw, 1.65rem); line-height: 1.25; letter-spacing: -.025em; }
+    .answers { display: grid; gap: 10px; }
+    .answer { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 14px; text-align: left; color: var(--cp-text); background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 10px; cursor: pointer; transition: border-color .2s, background .2s, transform .2s; }
+    .answer:not(:disabled):hover { border-color: var(--cp-accent); background: var(--cp-accent-soft); transform: translateY(-2px); }
+    .answer:disabled { cursor: default; opacity: 1; }
+    .letter { display: grid; place-items: center; flex: 0 0 30px; height: 30px; border-radius: 8px; background: var(--cp-surface-soft); color: var(--cp-text-muted); font-size: .75rem; font-weight: 700; }
+    .answer.correct { border-color: var(--cp-success); background: color-mix(in srgb, var(--cp-success) 12%, var(--cp-surface)); animation: celebrate .45s ease; }
+    .answer.wrong { border-color: var(--cp-danger); background: color-mix(in srgb, var(--cp-danger) 12%, var(--cp-surface)); animation: shake .4s ease; }
+    .answer.correct .letter { background: var(--cp-success); color: var(--cp-surface); }
+    .answer.wrong .letter { background: var(--cp-danger); color: var(--cp-surface); }
+    .feedback { margin: 18px 0 0; font-size: .9rem; }
+    .feedback strong { display: block; margin-bottom: 4px; }
+    .feedback.success strong { color: var(--cp-success); }
+    .feedback.error strong { color: var(--cp-danger); }
+    .feedback p { margin: 0; color: var(--cp-text-muted); }
+    .primary { display: flex; justify-content: center; align-items: center; gap: 10px; width: 100%; margin-top: 20px; padding: 13px 18px; border: 0; border-radius: 10px; background: var(--cp-accent); color: var(--cp-accent-fg); font-weight: 700; cursor: pointer; }
+    .primary:hover { background: var(--cp-accent-hover); }
+    .result { text-align: center; }
+    .result-emoji { font-size: 4rem; line-height: 1; margin: 8px 0 20px; }
+    .result h2 { margin-bottom: 10px; }
+    .result-copy { color: var(--cp-text-muted); margin: 0; }
+    .result-score { margin: 22px 0; padding: 18px; background: var(--cp-accent-soft); border-radius: 10px; color: var(--cp-accent); font-size: 1.3rem; font-weight: 750; }
+    .footer { margin: 22px 0 0; color: var(--cp-text-soft); font-size: .75rem; text-align: center; }
+    @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+    @keyframes celebrate { 50% { transform: scale(1.025); } }
+    @media (max-width: 480px) { .page { padding-top: 28px; } .hero { padding: 28px 0 24px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">✦</span> The curiosity club</div>
+    <header class="hero">
+      <p class="eyebrow">A little journey beyond Earth</p>
+      <h1>Space explorer<br>quiz<span style="color: var(--cp-accent)">.</span></h1>
+      <p class="intro">Ten questions. One universe. How much do you know about the great beyond?</p>
+    </header>
+
+    <section class="card" aria-label="Space quiz">
+      <div id="quiz">
+        <div class="stats"><span id="question-count"></span><span class="score" id="score"></span></div>
+        <div class="progress" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div class="progress-fill"></div></div>
+        <p class="question-label">Choose your answer</p>
+        <h2 id="question"></h2>
+        <div class="answers" id="answers"></div>
+        <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+        <button id="next" class="primary" type="button" hidden>Next question <span aria-hidden="true">→</span></button>
+      </div>
+      <div id="result" class="result" hidden>
+        <div id="result-emoji" class="result-emoji" aria-hidden="true"></div>
+        <p class="eyebrow">Mission complete</p>
+        <h2 id="result-title" tabindex="-1"></h2>
+        <p id="result-copy" class="result-copy"></p>
+        <div id="result-score" class="result-score"></div>
+        <button id="restart" class="primary" type="button">Play again <span aria-hidden="true">↗</span></button>
+      </div>
+    </section>
+    <p class="footer">Made for curious minds everywhere ✦</p>
+  </main>
+  <script>
+    const questions = [
+      { question: "Which planet is known as the Red Planet?", answers: ["Venus", "Mars", "Jupiter", "Mercury"], correct: 1, fact: "Iron oxide, or rust, gives Mars its reddish color." },
+      { question: "What was the first human-made object to orbit Earth?", answers: ["Voyager 1", "Apollo 11", "Sputnik 1", "Hubble"], correct: 2, fact: "Sputnik 1 launched in 1957, beginning the space age." },
+      { question: "Which planet has the most prominent ring system?", answers: ["Saturn", "Neptune", "Earth", "Mars"], correct: 0, fact: "Saturn's bright rings are made mostly of ice and rock." },
+      { question: "Who was the first person to walk on the Moon?", answers: ["Yuri Gagarin", "Buzz Aldrin", "Sally Ride", "Neil Armstrong"], correct: 3, fact: "Neil Armstrong stepped onto the lunar surface in 1969." },
+      { question: "What is the name of our galaxy?", answers: ["Andromeda", "The Milky Way", "The Whirlpool", "The Sombrero"], correct: 1, fact: "The Milky Way is a barred spiral galaxy." },
+      { question: "Which spacecraft has traveled into interstellar space?", answers: ["Voyager 1", "Apollo 13", "Sputnik 1", "Perseverance"], correct: 0, fact: "Voyager 1 entered interstellar space in 2012." },
+      { question: "What keeps planets in orbit around the Sun?", answers: ["Magnetism", "Solar wind", "Gravity", "Moonlight"], correct: 2, fact: "The Sun's gravity pulls planets toward it as they move forward." },
+      { question: "Which planet is the largest in our solar system?", answers: ["Saturn", "Neptune", "Earth", "Jupiter"], correct: 3, fact: "Jupiter is a gas giant and the largest planet in our solar system." },
+      { question: "What is the name of NASA's rover that landed on Mars in 2021?", answers: ["Curiosity", "Perseverance", "Opportunity", "Spirit"], correct: 1, fact: "Perseverance is exploring Mars's Jezero Crater." },
+      { question: "What do we call a space rock that reaches Earth's surface?", answers: ["A meteorite", "A comet", "A constellation", "A nebula"], correct: 0, fact: "A meteoroid that survives its trip through the atmosphere is a meteorite." }
+    ];
+    const $ = (selector) => document.querySelector(selector);
+    let current = 0;
+    let score = 0;
+    let answered = false;
+
+    function renderQuestion() {
+      const item = questions[current];
+      answered = false;
+      $("#question-count").textContent = `Question ${current + 1} of ${questions.length}`;
+      $("#score").textContent = `✦ ${score} correct`;
+      $("#question").textContent = item.question;
+      $("#answers").replaceChildren();
+      $("#feedback").hidden = true;
+      $("#next").hidden = true;
+      updateProgress(current);
+      item.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "answer";
+        const letter = document.createElement("span");
+        letter.className = "letter";
+        letter.setAttribute("aria-hidden", "true");
+        letter.textContent = String.fromCharCode(65 + index);
+        const text = document.createElement("span");
+        text.textContent = answer;
+        button.append(letter, text);
+        button.addEventListener("click", () => selectAnswer(index));
+        $("#answers").append(button);
+      });
+    }
+
+    function updateProgress(completed) {
+      $(".progress").setAttribute("aria-valuenow", completed);
+      $(".progress-fill").style.transform = `scaleX(${completed / questions.length})`;
+    }
+
+    function selectAnswer(index) {
+      if (answered) return;
+      answered = true;
+      const item = questions[current];
+      const isCorrect = index === item.correct;
+      if (isCorrect) score++;
+      const buttons = $("#answers").querySelectorAll("button");
+      buttons.forEach((button) => { button.disabled = true; });
+      buttons[item.correct].classList.add("correct");
+      if (!isCorrect) buttons[index].classList.add("wrong");
+      $("#score").textContent = `✦ ${score} correct`;
+      updateProgress(current + 1);
+      const feedback = $("#feedback");
+      feedback.className = `feedback ${isCorrect ? "success" : "error"}`;
+      const title = document.createElement("strong");
+      title.textContent = isCorrect ? "Correct! ✨" : `Not quite! The answer is ${item.answers[item.correct]}.`;
+      const fact = document.createElement("p");
+      fact.textContent = item.fact;
+      feedback.replaceChildren(title, fact);
+      feedback.hidden = false;
+      $("#next").innerHTML = current === questions.length - 1 ? 'See results <span aria-hidden="true">→</span>' : 'Next question <span aria-hidden="true">→</span>';
+      $("#next").hidden = false;
+    }
+
+    $("#next").addEventListener("click", () => {
+      current++;
+      if (current < questions.length) {
+        renderQuestion();
+        $("#question").setAttribute("tabindex", "-1");
+        $("#question").focus();
+      } else {
+        $("#quiz").hidden = true;
+        $("#result").hidden = false;
+        $("#result-emoji").textContent = score >= 8 ? "🚀" : score >= 5 ? "🌟" : "🪐";
+        $("#result-title").textContent = score >= 8 ? "Out of this world!" : score >= 5 ? "Stellar work!" : "Your journey is just beginning!";
+        $("#result-copy").textContent = score >= 8 ? "You've got the makings of a true space explorer." : score >= 5 ? "You've got a bright future among the stars." : "Every great explorer starts with a little curiosity.";
+        $("#result-score").textContent = `${score} / ${questions.length} correct`;
+        $("#result-title").focus();
+      }
+    });
+    $("#restart").addEventListener("click", () => {
+      current = 0;
+      score = 0;
+      $("#result").hidden = true;
+      $("#quiz").hidden = false;
+      renderQuestion();
+      $("#question").setAttribute("tabindex", "-1");
+      $("#question").focus();
+    });
+    if (!new URLSearchParams(window.location.search).has("scoutTheme")) {
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (event) => {
+        document.documentElement.setAttribute("data-theme", event.matches ? "dark" : "light");
+      });
+    }
+    renderQuestion();
+  </script>
+</body>
+</html>
